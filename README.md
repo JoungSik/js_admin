@@ -75,6 +75,8 @@ Available configuration options:
 | `association_limit` | `100` | Maximum number of associated records loaded into a `belongs_to` select. |
 | `display_name_methods` | `%i[name title email username id]` | Methods tried in order when displaying records in tables and select labels. |
 | `field_select_options` | `{}` | Select choices by model and column. Register them with `select_options`. |
+| `field_settings` | `{}` | Visible columns by model and screen. Register them with `fields`. |
+| `hide_filtered_columns` | `true` | Hide columns matching the host application's `filter_parameters` unless they are configured explicitly. |
 | `basic_auth_username` | `nil` | HTTP Basic Auth username. Auth is disabled unless username and password are both present. |
 | `basic_auth_password` | `nil` | HTTP Basic Auth password. |
 | `basic_auth_realm` | `"JSAdmin"` | HTTP Basic Auth realm. |
@@ -171,6 +173,79 @@ JSAdmin maps database columns to inputs automatically:
 
 Primary keys, timestamps, STI inheritance columns, readonly attributes, and
 generated columns are not editable.
+
+## Field Visibility
+
+By default, the index page shows the primary key and the first six other
+non-timestamp columns, the detail page shows every column, and the form shows
+every editable column.
+
+Columns matching the host application's `filter_parameters` are hidden from
+every screen and cannot be submitted through the form. With the Rails default
+filters, this hides columns such as `password_digest` and `api_token`. The
+`email` column is always shown because admins usually need it; hide it per model
+with `hidden: %i[email]`.
+
+Configure visible columns per model and screen with `fields`:
+
+```ruby
+# config/initializers/js_admin.rb
+JSAdmin.configure do |config|
+  config.fields "User",
+    list: %i[id name email],
+    show: %i[id name email created_at],
+    form: %i[name email],
+    search: %i[name email],
+    hidden: %i[api_token]
+end
+```
+
+- `list`, `show`, `form`, and `search` replace the default columns for that screen and
+  keep the configured order. Explicitly configured columns are shown even when
+  they match `filter_parameters`.
+- `hidden` removes columns from every screen and takes precedence over the
+  other options.
+- Only columns shown in the form are permitted as parameters.
+- Every option is optional. Calling `fields` again for the same model merges the
+  options.
+- Set `config.hide_filtered_columns = false` to stop hiding columns that match
+  `filter_parameters`.
+
+Unknown column names, non-editable columns in `form`, and non-string columns
+in `search` raise `JSAdmin::ConfigurationError` when the model's screen is
+first rendered.
+
+## Search and Filters
+
+The index page renders a search box and filter selects when the model has
+searchable or filterable columns. Search and filter conditions are kept in
+pagination links and after deleting a record from the list.
+
+| Control | Columns | Behavior |
+| --- | --- | --- |
+| Search (`q`) | `string` and `text` columns shown on the detail page, or `search` columns | Case-insensitive partial match across columns. `%` and `_` are matched literally. |
+| Filters (`filters[column]`) | `belongs_to`, enum, and boolean columns shown on the detail page | Exact match. Unknown values and columns are ignored. |
+
+Columns hidden by `hidden` or `filter_parameters` are not searched unless they
+are listed in `search`.
+
+## Sorting
+
+Click a list column header to sort by that column; click it again to reverse
+the direction. Sorting uses `sort` and `direction` query parameters, is limited
+to columns shown on the list page, and is kept across pagination, search, and
+deletes. Records with equal values are ordered by primary key descending.
+
+Set a default sort per model:
+
+```ruby
+JSAdmin.configure do |config|
+  config.default_sort "Post", :published_at, :desc
+end
+```
+
+The direction defaults to `:asc`. Without a default sort, records are ordered by
+primary key descending.
 
 ## Hotwire Scope
 

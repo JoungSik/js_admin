@@ -31,17 +31,28 @@ module JSAdmin
     end
 
     def list_fields
-      visible_fields = fields.reject(&:timestamp?)
-      id_field = visible_fields.find(&:primary_key?)
-      selected_fields = visible_fields.reject(&:primary_key?).first(6)
-
-      [ id_field, *selected_fields ].compact
+      field_selection.fields_for(:list)
     end
 
-    def records(page:)
+    def show_fields
+      field_selection.fields_for(:show)
+    end
+
+    def form_fields
+      field_selection.fields_for(:form)
+    end
+
+    def search_fields
+      field_selection.fields_for(:search)
+    end
+
+    def filter_fields
+      show_fields.select(&:filterable?)
+    end
+
+    def records(page:, scope: model_class.all)
       page_number = [ page.to_i, 1 ].max
-      model_class.all
-        .then { |scope| ordered_scope(scope) }
+      scope
         .limit(records_per_page)
         .offset((page_number - 1) * records_per_page)
     end
@@ -86,11 +97,8 @@ module JSAdmin
 
     private
 
-    def ordered_scope(scope)
-      primary_key = model_class.primary_key
-      return scope unless primary_key && model_class.column_names.include?(primary_key)
-
-      scope.order(primary_key => :desc)
+    def field_selection
+      @field_selection ||= FieldSelection.new(self)
     end
 
     def records_per_page

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-08
+
+- Add sortable list column headers and `default_sort` per model.
+- Add index search across string and text columns, configurable with `fields search:`.
+- Add index filters for `belongs_to`, enum, and boolean columns, kept across pagination and deletes.
+- Add `fields` configuration to choose visible columns for the index, detail, and form screens, and to hide columns by model.
+- Hide columns matching the host application's `filter_parameters` by default, except `email`, with `hide_filtered_columns` to disable it.
+- Show an alert instead of a success notice when a record deletion is blocked by dependent records or foreign key constraints.
+- Render polymorphic `belongs_to` columns as plain inputs instead of failing to load the form.
+
 ## 0.2.0 - 2026-10-18
 
 - Add host application authentication and authorization callbacks as an alternative to Basic Auth.

@@ -1,5 +1,8 @@
 module JSAdmin
   class Field
+    SEARCHABLE_TYPES = %i[string text].freeze
+    UNFILTERED_COLUMN_NAMES = %w[email].freeze
+
     attr_reader :resource, :column
 
     def initialize(resource, column)
@@ -25,6 +28,15 @@ module JSAdmin
 
     def timestamp?
       %w[created_at updated_at].include?(name)
+    end
+
+    def filtered?
+      return false if UNFILTERED_COLUMN_NAMES.include?(name)
+
+      parameter_filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+      probe_value = +"js_admin"
+
+      parameter_filter.filter(name => probe_value)[name] != probe_value
     end
 
     def editable?
@@ -58,6 +70,34 @@ module JSAdmin
       end
     end
 
+    def searchable?
+      SEARCHABLE_TYPES.include?(type)
+    end
+
+    def filter_kind
+      return :association if belongs_to_association
+      return :enum if enum?
+
+      :boolean if type == :boolean
+    end
+
+    def filterable?
+      !filter_kind.nil?
+    end
+
+    def filter_options
+      case filter_kind
+      when :association
+        association_options
+      when :enum
+        enum_values
+      when :boolean
+        RecordQuery::BOOLEAN_FILTER_VALUES.map { |value| [ I18n.t("js_admin.values.#{value}"), value ] }
+      else
+        []
+      end
+    end
+
     def enum?
       enum_values.any?
     end
@@ -78,6 +118,7 @@ module JSAdmin
     def belongs_to_association
       @belongs_to_association ||= resource.model_class
                                           .reflect_on_all_associations(:belongs_to)
+                                          .reject(&:polymorphic?)
                                           .find { |association| association.foreign_key.to_s == name }
     rescue NameError
       nil

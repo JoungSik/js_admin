@@ -5,6 +5,10 @@ en:
         incomplete_basic_auth: "Basic Auth username and password must both be configured."
         multiple_authentication_strategies: "Basic Auth and authenticate_with cannot be configured at the same time."
         authorization_without_authentication: "authorize_with requires authenticate_with."
+        unknown_field: "%{model} has no column named %{field}."
+        non_editable_form_field: "%{model}#%{field} is not editable and cannot be used in the form."
+        non_searchable_field: "%{model}#%{field} is not a string or text column and cannot be searched."
+        invalid_sort_direction: "Sort direction must be asc or desc: %{direction}"
     generator:
       options:
         path: "Mount path for JSAdmin"
@@ -22,6 +26,9 @@ en:
         one: "%{formatted_count} model available"
         other: "%{formatted_count} models available"
     resources:
+      alerts:
+        delete_failed: "%{resource} could not be deleted."
+        referenced: "It is referenced by other records."
       notices:
         created: "%{resource} was created."
         updated: "%{resource} was updated."
@@ -44,6 +51,16 @@ en:
         actions: "Actions"
         no_records: "No records"
       delete_confirmation: "Delete this record?"
+      search:
+        label: "Search"
+        placeholder: "Search"
+        submit: "Search"
+        clear: "Clear"
+      sort:
+        ascending: "sorted ascending"
+        descending: "sorted descending"
+      filters:
+        any: "All %{field}"
       pagination:
         label: "Pagination"
         first: "First"
