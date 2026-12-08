@@ -1,5 +1,7 @@
 module JSAdmin
   class Field
+    UNFILTERED_COLUMN_NAMES = %w[email].freeze
+
     attr_reader :resource, :column
 
     def initialize(resource, column)
@@ -28,6 +30,8 @@ module JSAdmin
     end
 
     def filtered?
+      return false if UNFILTERED_COLUMN_NAMES.include?(name)
+
       parameter_filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
       probe_value = +"js_admin"
 
