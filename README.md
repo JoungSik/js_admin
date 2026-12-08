@@ -182,7 +182,9 @@ every editable column.
 
 Columns matching the host application's `filter_parameters` are hidden from
 every screen and cannot be submitted through the form. With the Rails default
-filters, this hides columns such as `password_digest`, `api_token`, and `email`.
+filters, this hides columns such as `password_digest` and `api_token`. The
+`email` column is always shown because admins usually need it; hide it per model
+with `hidden: %i[email]`.
 
 Configure visible columns per model and screen with `fields`:
 

@@ -9,12 +9,18 @@ class FieldSelectionTest < ActiveSupport::TestCase
     reset_field_configuration
   end
 
+  test "shows the email column even though it matches filter_parameters" do
+    parameter_filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+    assert_equal "[FILTERED]", parameter_filter.filter("email" => "admin@example.com")["email"]
+    assert_not JSAdmin::Resource.new(User).fields.find { |field| field.name == "email" }.filtered?
+  end
+
   test "hides filtered columns from every screen by default" do
     resource = JSAdmin::Resource.new(User)
 
-    assert_equal %w[id name], field_names(resource.list_fields)
-    assert_equal %w[id created_at name updated_at], field_names(resource.show_fields)
-    assert_equal %w[name], field_names(resource.form_fields)
+    assert_equal %w[id email name], field_names(resource.list_fields)
+    assert_equal %w[id created_at email name updated_at], field_names(resource.show_fields)
+    assert_equal %w[email name], field_names(resource.form_fields)
   end
 
   test "selects default list columns after removing filtered columns" do
@@ -74,6 +80,26 @@ class FieldSelectionTest < ActiveSupport::TestCase
     assert_equal({ list: %w[id email], hidden: %w[name] }, JSAdmin.configuration.field_settings_for(User))
   end
 
+  test "reuses selected fields for the same screen" do
+    resource = JSAdmin::Resource.new(User)
+
+    assert_same resource.list_fields, resource.list_fields
+    assert_same resource.form_fields, resource.form_fields
+  end
+
+  test "selects fields again after reconfiguration" do
+    JSAdmin.configure do |config|
+      config.included_models = []
+    end
+    JSAdmin.resource_for!("user").list_fields
+
+    JSAdmin.configure do |config|
+      config.fields "User", list: %i[id email]
+    end
+
+    assert_equal %w[id email], field_names(JSAdmin.resource_for!("user").list_fields)
+  end
+
   test "raises a configuration error for unknown columns" do
     JSAdmin.configure do |config|
       config.fields "User", hidden: %i[nickname]
@@ -99,7 +125,7 @@ class FieldSelectionTest < ActiveSupport::TestCase
   end
 
   test "searches visible string and text columns by default" do
-    assert_equal %w[name], field_names(JSAdmin::Resource.new(User).search_fields)
+    assert_equal %w[email name], field_names(JSAdmin::Resource.new(User).search_fields)
     assert_equal %w[description name], field_names(JSAdmin::Resource.new(Product).search_fields)
   end
 

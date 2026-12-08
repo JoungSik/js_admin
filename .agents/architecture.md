@@ -77,4 +77,4 @@ Ruby 상수는 `JSAdmin`을 사용합니다. `lib/js_admin/engine.rb`의 inflect
 
 Primary key, timestamps, STI inheritance column, readonly attribute, generated column은 editable field에서 제외합니다.
 
-`hide_filtered_columns`가 켜져 있으면 host app `filter_parameters`와 일치하는 컬럼은 `fields`로 명시하지 않는 한 모든 화면에서 제외합니다.
+`hide_filtered_columns`가 켜져 있으면 host app `filter_parameters`와 일치하는 컬럼은 `fields`로 명시하지 않는 한 모든 화면에서 제외합니다. 단, `email` 컬럼은 `Field::UNFILTERED_COLUMN_NAMES`에 따라 기본으로 노출합니다.

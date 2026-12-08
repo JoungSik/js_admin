@@ -224,7 +224,7 @@ class ResourcesTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_not_includes response.body, "secret-token", path
       assert_not_includes response.body, "digest-value", path
-      assert_not_includes response.body, "admin@example.com", path
+      assert_includes response.body, "admin@example.com", path
     end
     assert_select 'input[name="user[name]"]'
     assert_select 'input[name="user[api_token]"]', 0
@@ -248,14 +248,14 @@ class ResourcesTest < ActionDispatch::IntegrationTest
     include_user_model
     create_user
     JSAdmin.configure do |config|
-      config.fields "User", list: %i[id name email]
+      config.fields "User", list: %i[id name api_token]
     end
 
     get "/admin/user"
 
     assert_response :success
-    assert_includes response.body, "admin@example.com"
-    assert_not_includes response.body, "secret-token"
+    assert_includes response.body, "secret-token"
+    assert_not_includes response.body, "digest-value"
   end
 
   test "renders view edit and delete row actions" do
