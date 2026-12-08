@@ -77,18 +77,18 @@ class ResourceSearchTest < ActionDispatch::IntegrationTest
   test "does not search filtered columns by default" do
     User.create!(name: "Admin", email: "admin@example.com", api_token: "secret-token")
 
-    get "/admin/user", params: { q: "example.com" }
+    get "/admin/user", params: { q: "secret" }
 
     assert_includes response.body, "0 records"
   end
 
   test "searches configured columns" do
-    User.create!(name: "Admin", email: "admin@example.com")
+    User.create!(name: "Admin", email: "admin@example.com", api_token: "secret-token")
     JSAdmin.configure do |config|
-      config.fields "User", search: %i[email]
+      config.fields "User", search: %i[api_token]
     end
 
-    get "/admin/user", params: { q: "example.com" }
+    get "/admin/user", params: { q: "secret" }
 
     assert_includes response.body, "1 record"
   end
