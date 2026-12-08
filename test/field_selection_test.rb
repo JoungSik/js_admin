@@ -74,6 +74,26 @@ class FieldSelectionTest < ActiveSupport::TestCase
     assert_equal({ list: %w[id email], hidden: %w[name] }, JSAdmin.configuration.field_settings_for(User))
   end
 
+  test "reuses selected fields for the same screen" do
+    resource = JSAdmin::Resource.new(User)
+
+    assert_same resource.list_fields, resource.list_fields
+    assert_same resource.form_fields, resource.form_fields
+  end
+
+  test "selects fields again after reconfiguration" do
+    JSAdmin.configure do |config|
+      config.included_models = []
+    end
+    JSAdmin.resource_for!("user").list_fields
+
+    JSAdmin.configure do |config|
+      config.fields "User", list: %i[id email]
+    end
+
+    assert_equal %w[id email], field_names(JSAdmin.resource_for!("user").list_fields)
+  end
+
   test "raises a configuration error for unknown columns" do
     JSAdmin.configure do |config|
       config.fields "User", hidden: %i[nickname]

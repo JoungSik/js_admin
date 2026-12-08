@@ -7,6 +7,15 @@ module JSAdmin
     end
 
     def fields_for(screen)
+      @fields_by_screen ||= {}
+      @fields_by_screen[screen] ||= select_fields(screen)
+    end
+
+    private
+
+    attr_reader :resource
+
+    def select_fields(screen)
       validate_hidden_column_names!
       configured_column_names = settings[screen]
 
@@ -16,10 +25,6 @@ module JSAdmin
         default_fields(screen)
       end
     end
-
-    private
-
-    attr_reader :resource
 
     def settings
       JSAdmin.configuration.field_settings_for(resource.model_class)
