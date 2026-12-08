@@ -87,17 +87,21 @@ module JSAdmin
     end
 
     def build_record_query
-      RecordQuery.new(@resource, search_term: search_term_param, filter_values: filter_params)
+      RecordQuery.new(
+        @resource,
+        search_term: string_param(:q),
+        filter_values: filter_params,
+        sort_column: string_param(:sort),
+        sort_direction: string_param(:direction)
+      )
     end
 
     def list_params
-      page = params[:page] if params[:page].is_a?(String)
-
-      { page: page.presence, **build_record_query.to_params }.compact
+      { page: string_param(:page).presence, **build_record_query.to_params }.compact
     end
 
-    def search_term_param
-      params[:q] if params[:q].is_a?(String)
+    def string_param(key)
+      params[key] if params[key].is_a?(String)
     end
 
     def filter_params
