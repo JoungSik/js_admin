@@ -49,7 +49,7 @@ module JSAdmin
           flash.now[flash_type] = message
           load_records
         end
-        format.html { redirect_to resources_path(@resource.model_id), flash_type => message }
+        format.html { redirect_to resources_path(@resource.model_id, **list_params), flash_type => message }
       end
     end
 
@@ -78,12 +78,22 @@ module JSAdmin
     end
 
     def load_records
-      @record_query = RecordQuery.new(@resource, search_term: search_term_param, filter_values: filter_params)
+      @record_query = build_record_query
       records_scope = @record_query.scope
       @total_count = records_scope.count
       @total_pages = @resource.total_pages(total_count: @total_count)
       @page = [ [ params.fetch(:page, 1).to_i, 1 ].max, @total_pages ].min
       @records = @resource.records(page: @page, scope: records_scope)
+    end
+
+    def build_record_query
+      RecordQuery.new(@resource, search_term: search_term_param, filter_values: filter_params)
+    end
+
+    def list_params
+      page = params[:page] if params[:page].is_a?(String)
+
+      { page: page.presence, **build_record_query.to_params }.compact
     end
 
     def search_term_param

@@ -114,6 +114,12 @@ class ResourceSearchTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "Hammer"
   end
 
+  test "keeps search and filters after deleting through html redirect" do
+    delete "/admin/product/#{@ruby_book.id}", params: { q: "rails", filters: { available: "true" }, page: "2" }
+
+    assert_redirected_to "/admin/product?filters%5Bavailable%5D=true&page=2&q=rails"
+  end
+
   test "renders delete buttons with current list parameters" do
     get "/admin/product", params: { q: "rails" }
 
