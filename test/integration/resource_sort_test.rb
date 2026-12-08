@@ -92,6 +92,12 @@ class ResourceSortTest < ActionDispatch::IntegrationTest
     assert_equal %w[Apple Banana], rendered_product_names
   end
 
+  test "keeps sort after deleting through html redirect" do
+    delete "/admin/product/#{@cherry.id}", params: { sort: "name", direction: "desc" }
+
+    assert_redirected_to "/admin/product?direction=desc&sort=name"
+  end
+
   test "uses configured default sort" do
     JSAdmin.configure do |config|
       config.default_sort "Product", :name
